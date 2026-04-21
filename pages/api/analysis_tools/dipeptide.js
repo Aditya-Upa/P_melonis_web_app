@@ -1,54 +1,52 @@
 import { spawn } from 'child_process';
-import { join } from 'path';
 import fs from 'fs';
+import { randomUUID } from 'crypto';
+
+function cleanup(...files) {
+  for (const f of files) {
+    try { fs.unlinkSync(f); } catch { /* already gone or never created */ }
+  }
+}
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    const { sequence } = req.query;
+  if (req.method !== 'GET') return res.status(405).end();
 
-    // Create a temporary FASTA file to store the sequence
-    const fastaFilePath = join('temp.fasta');
-    const fastaFileContent = `>UserSequence\n${sequence}\n`;
+  const { sequence } = req.query;
 
-    try {
-      fs.writeFileSync(fastaFilePath, fastaFileContent);
+  // --- FIX 1: per-request unique filenames ---
+  const reqId = randomUUID();
+  const fastaFilePath = `temp_${reqId}.fasta`;
+  const outputFilePath = `dipeptide_freq_${reqId}.txt`;
 
-      // Run the dipeptide freq script
+  try {
+    fs.writeFileSync(fastaFilePath, `>UserSequence\n${sequence}\n`);
 
-      const blastProcess = spawn('perl', ['pages/api/analysis_tools/scripts/dipeptidefreq.pl', fastaFilePath, 'dipeptide_freq.txt']);
+    await new Promise((resolve, reject) => {
+      const proc = spawn('perl', [
+        'pages/api/analysis_tools/scripts/dipeptidefreq.pl',
+        fastaFilePath,
+        outputFilePath,
+      ]);
 
+      // --- FIX 2: error and close funnel into reject/resolve, not res ---
+      proc.on('error', reject);
 
-      blastProcess.on('error', (error) => {
-        console.error('Error running Dipeptide frequency perl script:', error);
-        res.status(500).json({ error: 'An error occurred while running Dipeptide frequency perl script' });
+      proc.on('close', (code) => {
+        if (code === 0) resolve();
+        else reject(new Error(`Dipeptide frequency script exited with code ${code}`));
       });
+    });
 
-      blastProcess.on('close', async (code) => {
-        console.log('Dipeptide frequency perl script process finished with code:', code);
+    const results = fs.readFileSync(outputFilePath, 'utf-8');
+    res.status(200).json({ results });
 
-        if (code === 0) {
-          // Read and process the results from 'dipeptide_freq.txt'
-          const blastResults = fs.readFileSync('dipeptide_freq.txt', 'utf-8');
-          console.log('Dipeptide frequency perl script results:', blastResults); // Log the results
-
-          // Respond with the results to the frontend
-          res.status(200).json({ results: blastResults });
-        } else {
-          res.status(500).json({ error: 'Dipeptide frequency perl script process failed' });
-        }
-
-        //Clean up: delete the temporary FASTA file
-        try {
-          fs.unlinkSync(fastaFilePath);
-        } catch (unlinkError) {
-          console.error('Error deleting temporary file:', unlinkError);
-        }
-      });
-    } catch (writeError) {
-      console.error('Error writing FASTA file:', writeError);
-      res.status(500).json({ error: 'An error occurred while writing the FASTA file' });
+  } catch (error) {
+    console.error('Dipeptide handler error:', error);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'An error occurred while running dipeptide frequency analysis' });
     }
-  } else {
-    res.status(405).end();
+  } finally {
+    // --- FIX 3: guaranteed cleanup ---
+    cleanup(fastaFilePath, outputFilePath);
   }
 }

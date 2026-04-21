@@ -142,69 +142,75 @@
 // }
 
 import { spawn } from 'child_process';
-import { join } from 'path';
 import fs from 'fs';
+import { randomUUID } from 'crypto';
+
+// Cleanup helper — never throws, safe to call in any path.
+function cleanup(...files) {
+  for (const f of files) {
+    try { fs.unlinkSync(f); } catch { /* already gone or never created */ }
+  }
+}
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    const { sequence, organisms, type } = req.query;
+  if (req.method !== 'GET') return res.status(405).end();
 
-    // Validate BLAST type
-    if (!['blastn', 'tblastn', 'tblastx'].includes(type)) {
-      return res.status(400).json({ error: 'Invalid BLAST type' });
-    }
+  const { sequence, organisms, type } = req.query;
 
-    const organismList = organisms.split(',');
+  if (!['blastn', 'tblastn', 'tblastx'].includes(type)) {
+    return res.status(400).json({ error: 'Invalid BLAST type' });
+  }
 
-    try {
-      for (const organism of organismList) {
-        // Create a temporary FASTA file to store the sequence
-        const fastaFilePath = join('temp.fasta');
-        const fastaFileContent = `>${organism}\n${sequence}\n`;
-        fs.writeFileSync(fastaFilePath, fastaFileContent);
+  // --- FIX 1: per-request unique filenames eliminates cross-request clobbering ---
+  const reqId = randomUUID();
+  const fastaFilePath = `temp_${reqId}.fasta`;
+  const outputFilePath = `blast_results_${reqId}.txt`;
 
-        // Run the selected BLAST algorithm
+  const organismList = organisms.split(',');
+
+  try {
+    for (const organism of organismList) {
+      const fastaFileContent = `>${organism}\n${sequence}\n`;
+      fs.writeFileSync(fastaFilePath, fastaFileContent);
+
+      await new Promise((resolve, reject) => {
         const blastProcess = spawn(
           'blastall',
           [
-            '-p', type, // Dynamically set BLAST type
+            '-p', type,
             '-i', fastaFilePath,
             '-d', `pages/components/BLAST_DATA/BLASTN_DATA/${organism}`,
-            '>>', 'blast_results.txt',
-          ],
-          { shell: true }
+            // Use -o flag directly instead of shell redirect — avoids shell: true
+            // which was the only reason '>>' was needed before.
+            '-o', outputFilePath,
+          ]
         );
 
-        blastProcess.on('error', (error) => {
-          console.error('Error running BLAST:', error);
-          res.status(500).json({ error: 'An error occurred while running BLAST', error });
+        // --- FIX 2: error and close both call reject/resolve, never res directly.
+        //     This prevents the double-response crash. ---
+        blastProcess.on('error', reject);
+
+        blastProcess.on('close', (code) => {
+          if (code === 0) resolve();
+          else reject(new Error(`BLAST process for ${organism} exited with code ${code}`));
         });
+      });
 
-        await new Promise((resolve) => {
-          blastProcess.on('close', (code) => {
-            console.log(`BLAST process for ${organism} finished with code:`, code);
-            resolve();
-          });
-        });
-
-        // Clean up: delete the temporary FASTA file
-        fs.unlinkSync(fastaFilePath);
-      }
-
-      // Read and process the results from 'blast_results.txt'
-      const blastResults = fs.readFileSync('blast_results.txt', 'utf-8');
-      console.log('BLAST results:', blastResults); // Log the results
-
-      // Respond with the results to the frontend
-      res.status(200).json({ results: blastResults });
-
-      // Clean up: delete the blast_results.txt file
-      fs.unlinkSync('blast_results.txt');
-    } catch (error) {
-      console.error('Error:', error);
-      res.status(500).json({ error: 'An error occurred while processing the BLAST' });
+      // Per-iteration fasta is done; clean it up immediately.
+      cleanup(fastaFilePath);
     }
-  } else {
-    res.status(405).end();
+
+    const blastResults = fs.readFileSync(outputFilePath, 'utf-8');
+    res.status(200).json({ results: blastResults });
+
+  } catch (error) {
+    console.error('BLAST handler error:', error);
+    // Only send error response if headers haven't gone out yet.
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'An error occurred while processing BLAST' });
+    }
+  } finally {
+    // --- FIX 3: cleanup is guaranteed regardless of success, error, or throw ---
+    cleanup(fastaFilePath, outputFilePath);
   }
 }
