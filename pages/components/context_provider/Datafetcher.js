@@ -40,3 +40,5 @@ const handleClick = (event, id) => {
   );
 }
 
+export default DataProvider;
+

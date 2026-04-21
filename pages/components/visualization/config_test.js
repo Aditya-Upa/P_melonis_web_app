@@ -1,5 +1,5 @@
 //default config file provided by the jbrowse2 documentation page
-const config = {
+export const config = {
     assemblies: [
       {
         name: 'GRCh38',
@@ -275,5 +275,6 @@ const config = {
     },
   }
   
-  export default config
-  
+export default function App() {
+  return null
+}  

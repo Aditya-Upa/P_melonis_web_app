@@ -6,7 +6,7 @@ import styles from 'styles/query.module.css';
 // Dynamically import each query component with a fallback 
 const SearchPage = dynamic(() => import('../components/query_components/gene_NAME'));
 const Protein_Instances = dynamic(() => import('../components/query_components/protein_instance'));
-const SetOperations = dynamic(() => import('../components/query_components/set_Operations/set_operations'));
+//const SetOperations = dynamic(() => import('../components/query_components/set_Operations/set_operations'));
 const Primary = dynamic(() => import('../components/query_components/primary_annotation'));
 const Genome_location = dynamic(() => import('../components/query_components/genome_location'));
 const Cluster_Description = dynamic(() => import('../components/query_components/cluster_description'));
@@ -28,8 +28,8 @@ function Query() {
         return <Protein_Instances />;
       case 'cluster_desc':
         return <Cluster_Description />;
-      case 'gene_details':
-        return <SetOperations />;
+      // case 'gene_details':
+      //   return <SetOperations />;
       case 'genome_location':
         return <Genome_location />;
       case 'primary':

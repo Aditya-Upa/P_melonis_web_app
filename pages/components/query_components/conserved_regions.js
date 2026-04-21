@@ -44,7 +44,13 @@ const Conserved_regions = () => {
         <p>
         <select value={selectedOrganism} onChange={handleOrganismChange}>
           <option value=''>Select an organism</option>
-          {data.map((item) => (
+          {/* {data.map((item) => (
+            <option key={item.id} value={item.taxon_id}>
+              {item.species} {item.strain}
+            </option>
+          ))} */}
+
+          {Array.isArray(data) && data.map((item) => (
             <option key={item.id} value={item.taxon_id}>
               {item.species} {item.strain}
             </option>

@@ -34,7 +34,12 @@ const SearchPage = () => {
       <h4> List of organisms </h4>
       <select >  
           <option value=''>Select an organism</option>
-          {data.map((item) => (
+          {/* {data.map((item) => (
+            <option key={item.id} value={item.taxon_id}>
+              {item.species} {item.strain}
+            </option>
+          ))} */}
+         {Array.isArray(data) && data.map((item) => (
             <option key={item.id} value={item.taxon_id}>
               {item.species} {item.strain}
             </option>

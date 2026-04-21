@@ -1,12 +1,15 @@
 //the page can be accessed like this : 
 //http://10.0.0.231:3000/components/visualization/jbrowse?name=Phyag_NZFS3770
+
 import React, { useState, useEffect } from 'react';
 import { createViewState, JBrowseApp } from '@jbrowse/react-app';
 import { useRouter } from 'next/router';
 
 import '@fontsource/roboto';
 
-import getConfig from './config.js';
+import { getConfig } from './config'
+
+// import getConfig from './config.js';
 //function is accepting props like name of organism from the parent calling this
 //function. In this case it is pages/nav_pages/contact.js file
 //name of scaffold, position of scaffold info will also be passed as props in the future

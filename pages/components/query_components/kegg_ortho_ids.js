@@ -53,7 +53,12 @@ const KEGG_Page = () => {
          <p>
         <select onChange={handleOrganismChange}>
           <option value=''>Select an organism</option>
-          {data.map((item) => (
+          {/* {data.map((item) => (
+            <option key={item.id} value={`${item.taxon_ID},${item.strain_number}`}>
+              {item.species} {item.strain}
+            </option>
+          ))} */}
+          {Array.isArray(data) && data.map((item) => (
             <option key={item.id} value={`${item.taxon_ID},${item.strain_number}`}>
               {item.species} {item.strain}
             </option>

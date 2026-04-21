@@ -109,9 +109,14 @@ const Protein_Instances = () => {
       <h4> List of organisms </h4>
       <select onChange={handleOrganismChange}>  
           <option value=''>Select an organism</option>
-          {data.map((item) => (
+          {/* {data.map((item) => (
             <option key={item.organism_ID} value={`${item.taxon_ID},${item.strain_number}`}>
               {item.species} {item.strain} 
+            </option>
+          ))} */}
+          {Array.isArray(data) && data.map((item) => (
+            <option key={item.organism_ID} value={`${item.taxon_ID},${item.strain_number}`}>
+              {item.species} {item.strain}
             </option>
           ))}
       </select>

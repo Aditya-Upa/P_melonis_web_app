@@ -224,6 +224,9 @@ const TableView = ({ data, taxonID = null, strainNumber = null }) => {
     console.log("Downloading Excel..."); // Replace with actual download logic
   };
 
+    if (!Array.isArray(data) || data.length === 0) {
+      return <p>No data available</p>;
+    }
   // Define table columns with render functions
   const columns = Object.keys(data[0] || {}).map((key) => ({
     title: key.toUpperCase(),

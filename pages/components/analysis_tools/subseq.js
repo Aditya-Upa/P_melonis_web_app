@@ -47,7 +47,8 @@ export default function Subseq() {
       List of organisms:
       <select value={selectedOrganism} onChange={handleOrganismChange}>
         <option value=''>Select an organism</option>
-        {data.map((item) => {
+        {data?.map((item) => {
+          // {data?.map((item) => (
         const speciesWords = item.species.split(' ');
         const speciesAbbreviation = speciesWords[0].substring(0, 3) + speciesWords[1].substring(0, 2);
         const modifiedValue = speciesAbbreviation + (item.strain ? `_${item.strain}` : '') + '_v1';
