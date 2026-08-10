@@ -7,7 +7,7 @@ const pool = mysql.createPool({
   // database: 'GAL_cgl2'
      host: '10.10.10.7',
    user: 'testadmin',
-  password: 'forinventorydatabase',
+  password: 'REDACTED',
   database: 'Pmelonis_database'
 });
 

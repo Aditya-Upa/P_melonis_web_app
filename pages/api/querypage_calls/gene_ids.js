@@ -6,7 +6,7 @@
 //   // connectionLimit: 10,
 //   host: '10.0.0.230',
 //   user: 'testadmin',
-//   password: 'forinventorydatabase',
+//   password: 'REDACTED',
 //   database: 'oomycetes_cgl_dots',
 // });
 
