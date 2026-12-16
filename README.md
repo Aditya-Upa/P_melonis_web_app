@@ -1,38 +1,64 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# P. melonis genome portal
 
-## Getting Started
+A web portal for browsing and searching the genomes of three *Phytophthora melonis* strains
+(CPHST BL23, Pmelo_OSU-2014 and MCC 9865 WB). It is a Next.js application backed by a MySQL
+database in the GAL schema, and it is the web front end that
+[galEupy](https://github.com/computational-genomics-lab/galEupy) installs and configures.
 
-First, run the development server:
+What it offers:
+
+- genome and scaffold statistics for each strain, with charts
+- gene search by gene ID, gene name, genome location, primary annotation, protein domain, COG,
+  KEGG, KEGG orthology and gene cluster
+- a JBrowse 2 genome browser
+- sequence tools: BLAST, pairwise alignment (bl2seq), subsequence extraction, EMBOSS translation,
+  position-specific scoring matrices and dipeptide frequencies
+- downloads of the genome files
+
+## Requirements
+
+- Node.js 18 or newer and npm
+- MySQL with the genome database loaded (galEupy does this)
+- legacy NCBI BLAST (`blastall`, `bl2seq`), EMBOSS (`transeq`) and Perl on the server's `PATH`,
+  for the sequence tools
+
+## Setup
+
+The quickest route is galEupy's installer. It clones this repository, writes the database settings,
+builds the JBrowse configuration and starts the app:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+bash modify_nextjs_app.sh      # run from a galEupy checkout; see its README
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To set it up by hand:
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+```bash
+git clone https://github.com/computational-genomics-lab/P_melonis_web_app
+cd P_melonis_web_app
+npm install
+cp .env.example .env.local     # then fill in DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
+npm run dev                    # http://localhost:3001
+```
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+For production, run `npm run build` and then `npm start`.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Some data is not in the repository and has to be provided on the server:
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+| What | Where |
+|---|---|
+| genome files offered for download | `public/genomes/` |
+| BLAST databases, one per organism | `pages/components/BLAST_DATA/BLASTN_DATA/` |
+| JBrowse 2 configuration | `pages/components/visualization/config.json` |
 
-## Learn More
+## Layout
 
-To learn more about Next.js, take a look at the following resources:
+- `pages/` holds the pages and navigation.
+- `pages/api/` holds the server routes: database queries (`querypage_calls/`, `statistics_calls/`)
+  and the sequence tools (`analysis_tools/`, with their Perl helper scripts in `scripts/`).
+- `pages/components/` holds the React components for queries, plots, the analysis tools and the
+  genome browser.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Credits
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Developed at the Computational Genomics Lab, CSIR-Indian Institute of Chemical Biology, Kolkata.
