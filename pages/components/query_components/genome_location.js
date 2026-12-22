@@ -25,7 +25,7 @@ const Genome_location = () => {
         const [selectedTaxonID, selectedStrainNumber, species, strain] = event.target.value.split(',');
         const speciesWords = species.split(' ');
         //there is a blank space before the strings stored in the species and strain variables respectively
-        const speciesAbbreviation = speciesWords[1].substring(0, 3) + speciesWords[2].substring(0, 3) + '_' + strain.replace(/\s+/g, '');
+        const speciesAbbreviation = speciesWords[1].substring(0, 3) + speciesWords[2].substring(0, 3) ;
         setName(speciesAbbreviation);
         setTaxonID(selectedTaxonID);
         setStrainNumber(selectedStrainNumber);

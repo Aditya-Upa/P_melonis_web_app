@@ -45,7 +45,7 @@ const GeneDetailsPage = () => {
   const location = `${geneDetails.parent_scaffold}:${geneDetails.START_POSITION}-${geneDetails.END_POSITION}`;
   
   const speciesWords = geneDetails.species.split(' ');
-  const name = `${speciesWords[0].substring(0, 3)}${speciesWords[1].substring(0, 3)}_${geneDetails.strain.replace(/\s+/g, '')}`;
+  const name = `${speciesWords[0].substring(0, 3)}${speciesWords[1].substring(0, 3)}`;
 
   return (
     <div style={{ paddingLeft: '20px',  paddingRight: '20px'}} >
