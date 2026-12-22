@@ -1,56 +1,35 @@
-import { spawn } from 'child_process';
+// Pairwise BLAST (bl2seq) of two user sequences, in a per-request temp directory.
 import fs from 'fs';
-import { randomUUID } from 'crypto';
- 
-function cleanup(...files) {
-  for (const f of files) {
-    try { fs.unlinkSync(f); } catch { /* already gone or never created */ }
-  }
-}
- 
+import path from 'path';
+import { withTempDir } from '../../../lib/server/tempWorkspace';
+import { runProcess } from '../../../lib/server/runProcess';
+import { toolLimiter } from '../../../lib/server/limiter';
+import { fastaParam, sendError } from '../../../lib/server/http';
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).end();
- 
-  const { sequence1, sequence2 } = req.query;
- 
-  // --- FIX 1: per-request unique filenames ---
-  const reqId = randomUUID();
-  const fastaFilePath1 = `temp_seq1_${reqId}.fasta`;
-  const fastaFilePath2 = `temp_seq2_${reqId}.fasta`;
-  const outputFilePath = `blast_pairwise_${reqId}.txt`;
- 
+
   try {
-    fs.writeFileSync(fastaFilePath1, `>UserSequence1\n${sequence1}\n`);
-    fs.writeFileSync(fastaFilePath2, `>UserSequence2\n${sequence2}\n`);
- 
-    await new Promise((resolve, reject) => {
-      const proc = spawn('bl2seq', [
-        '-p', 'blastn',
-        '-i', fastaFilePath1,
-        '-j', fastaFilePath2,
-        '-o', outputFilePath,
-      ]);
- 
-      // --- FIX 2: error and close funnel into reject/resolve, not res ---
-      proc.on('error', reject);
- 
-      proc.on('close', (code) => {
-        if (code === 0) resolve();
-        else reject(new Error(`bl2seq exited with code ${code}`));
-      });
-    });
- 
-    const results = fs.readFileSync(outputFilePath, 'utf-8');
+    const fasta1 = fastaParam(req.query.sequence1, 'UserSequence1', 'sequence1');
+    const fasta2 = fastaParam(req.query.sequence2, 'UserSequence2', 'sequence2');
+
+    const results = await toolLimiter.run(() =>
+      withTempDir(async (dir) => {
+        const in1 = path.join(dir, 'seq1.fasta');
+        const in2 = path.join(dir, 'seq2.fasta');
+        const outFile = path.join(dir, 'pairwise.txt');
+        fs.writeFileSync(in1, fasta1);
+        fs.writeFileSync(in2, fasta2);
+        await runProcess('bl2seq', ['-p', 'blastn', '-i', in1, '-j', in2, '-o', outFile], {
+          cwd: dir,
+          timeoutMs: 120_000,
+        });
+        return fs.readFileSync(outFile, 'utf-8');
+      })
+    );
+
     res.status(200).json({ results });
- 
   } catch (error) {
-    console.error('Pairwise BLAST handler error:', error);
-    if (!res.headersSent) {
-      res.status(500).json({ error: 'An error occurred while running pairwise BLAST' });
-    }
-  } finally {
-    // --- FIX 3: guaranteed cleanup ---
-    cleanup(fastaFilePath1, fastaFilePath2, outputFilePath);
+    sendError(res, error, 'pairwise BLAST');
   }
 }
-
