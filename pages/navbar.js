@@ -1,54 +1,38 @@
 import React from 'react'
-import styles from '../styles/Home.module.css'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
+import site from '../site.config'
 
+const LINKS = [
+  { href: '/', label: 'Genomes' },
+  { href: '/nav_pages/query', label: 'Query' },
+  { href: '/nav_pages/statistics', label: 'Statistics' },
+  { href: '/nav_pages/tools', label: 'Tools' },
+  { href: '/nav_pages/contact', label: 'Genome browser' },
+];
 
 function Navbar() {
-  const mystyle = {
-    fontFamily: 'Sans-serif',
-    padding: '20px',
-    fontSize: '35px',
-    marginBottom: '30px',
-  };
+  const { pathname } = useRouter();
 
   return (
-    <nav style={mystyle} className={styles.mainnav}>
-      <ul>
-        <li>
-          <Link href="/">Home</Link>
-        </li>
-        <li>
-          <Link href="/nav_pages/query" legacyBehavior>
-            <a target="_blank" rel="noopener noreferrer">
-              Query
-            </a>
-          </Link>
-        </li>
-        <li>
-          <Link href="/nav_pages/statistics" legacyBehavior>
-            <a target="_blank" rel="noopener noreferrer">
-              Statistics
-            </a>
-          </Link>
-        </li>
-        <li>
-          <Link href="/nav_pages/tools" legacyBehavior>
-            <a target="_blank" rel="noopener noreferrer">
-              Tools
-            </a>
-          </Link>
-        </li>
-        <li>
-          <Link href="/nav_pages/contact" legacyBehavior>
-            <a target="_blank" rel="noopener noreferrer">
-              JBrowse2
-            </a>
-          </Link>
-        </li>
-      </ul>
-    </nav>
+    <header className="masthead">
+      <Link href="/" className="wordmark">
+        <span className="wordmark-db">EumicrobeDB</span>
+        <span className={site.nameIsTaxon ? 'wordmark-site taxon' : 'wordmark-site'}>{site.name}</span>
+      </Link>
+      <nav aria-label="Main">
+        <ul className="masthead-nav">
+          {LINKS.map(({ href, label }) => (
+            <li key={href}>
+              <Link href={href} aria-current={pathname === href ? 'page' : undefined}>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
   );
 }
 
 export default Navbar;
-

@@ -40,3 +40,4 @@ yarn-error.log*
 
 # production build output (see ecosystem.config.js)
 /.next-prod/
+/.next-preview/

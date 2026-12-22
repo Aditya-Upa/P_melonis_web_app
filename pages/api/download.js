@@ -6,13 +6,11 @@
 // archiver read its own growing output and the file grew until the disk was
 // full (a 641 GB Albcan_Ac.zip was found). It also matched other strains
 // that share a prefix (Albcan_Ac also picked up Albcan_Ac2v files).
-import fs from 'fs';
 import path from 'path';
 import archiver from 'archiver';
+import { GENOMES_DIR, belongsTo, listGenomeFiles, stemOf } from '../../lib/server/genomeFiles';
 import { createLimiter } from '../../lib/server/limiter';
 import { safeName, sendError } from '../../lib/server/http';
-
-const GENOMES_DIR = path.join(process.cwd(), 'public', 'genomes');
 
 // Zipping is CPU-heavy: at most 3 at a time per app, 10 waiting.
 const downloadLimiter = createLimiter('download', { concurrency: 3, maxQueue: 10 });
@@ -27,16 +25,9 @@ export default async function handler(req, res) {
 
   try {
     const basename = safeName(req.query.basename, 'basename');
-    // The UI builds "<Genspe>_<strain>"; with an empty strain that ends in "_".
-    const stem = basename.replace(/_+$/, '');
+    const stem = stemOf(basename);
     if (!stem) return res.status(400).json({ error: 'Invalid basename' });
-
-    // Exactly this strain's files ("<stem>.*" or "<stem>_*"), never a zip, never a
-    // hidden/editor file. (Albcan_Ac no longer picks up Albcan_Ac2v's files.)
-    const files = (await fs.promises.readdir(GENOMES_DIR, { withFileTypes: true }))
-      .filter((e) => e.isFile())
-      .map((e) => e.name)
-      .filter((name) => (name.startsWith(`${stem}.`) || name.startsWith(`${stem}_`)) && !name.toLowerCase().endsWith('.zip'));
+    const files = (await listGenomeFiles()).filter((name) => belongsTo(stem, name));
 
     if (files.length === 0) {
       return res.status(404).json({ error: 'No files found with the specified basename' });
