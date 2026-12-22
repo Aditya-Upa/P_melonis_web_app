@@ -42,4 +42,15 @@ function MyApp({ Component, pageProps }) {
   </>
 }
 
+// Components live under pages/, so `next build` would try to prerender each of
+// them as a static page with no props, and they crash. With getInitialProps
+// every page is rendered per request (what `next dev` always did), so nothing
+// is prerendered at build time.
+MyApp.getInitialProps = async (appContext) => {
+  const pageProps = appContext.Component.getInitialProps
+    ? await appContext.Component.getInitialProps(appContext.ctx)
+    : {};
+  return { pageProps };
+};
+
 export default MyApp

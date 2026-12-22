@@ -19,8 +19,8 @@ FROM
   JOIN nafeatureimp nfi ON nfi.na_feature_ID = gi.na_feature_ID
   JOIN nasequenceimp nsi ON nsi.na_sequence_ID = nfi.na_sequence_ID
 WHERE 
-  g.name = '${id}'`;
-  pool.query(query, (error, results) => {
+  g.name = ?`;
+  pool.query(query, [id], (error, results) => {
     if (error) {
       res.status(500).json({ error });
     } else {
