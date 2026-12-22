@@ -8,11 +8,11 @@
         "adapter": {
           "type": "IndexedFastaAdapter",
           "fastaLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CJ26.fna",
+            "uri": "/genomes/Phymel_CJ26.fna",
             "locationType": "UriLocation"
           },
           "faiLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CJ26.fna.fai",
+            "uri": "/genomes/Phymel_CJ26.fna.fai",
             "locationType": "UriLocation"
           }
         }
@@ -26,11 +26,11 @@
         "adapter": {
           "type": "IndexedFastaAdapter",
           "fastaLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CPHST_BL23.fna",
+            "uri": "/genomes/Phymel_CPHST_BL23.fna",
             "locationType": "UriLocation"
           },
           "faiLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CPHST_BL23.fna.fai",
+            "uri": "/genomes/Phymel_CPHST_BL23.fna.fai",
             "locationType": "UriLocation"
           }
         }
@@ -44,39 +44,42 @@
         "adapter": {
           "type": "IndexedFastaAdapter",
           "fastaLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_Pmelo_OSU-2014.fna",
+            "uri": "/genomes/Phymel_Pmelo_OSU-2014.fna",
             "locationType": "UriLocation"
           },
           "faiLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_Pmelo_OSU-2014.fna.fai",
+            "uri": "/genomes/Phymel_Pmelo_OSU-2014.fna.fai",
             "locationType": "UriLocation"
           }
         }
       }
     },
     {
-      "name": "Phymel_WB.fna",
+      "name": "Phymel_WB_scaffolded.fna",
       "sequence": {
         "type": "ReferenceSequenceTrack",
-        "trackId": "Phymel_WB.fna-ReferenceSequenceTrack",
+        "trackId": "Phymel_WB_scaffolded.fna-ReferenceSequenceTrack",
         "adapter": {
           "type": "IndexedFastaAdapter",
           "fastaLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_WB.fna",
+            "uri": "/genomes/Phymel_WB_scaffolded.fna",
             "locationType": "UriLocation"
           },
           "faiLocation": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_WB.fna.fai",
+            "uri": "/genomes/Phymel_WB_scaffolded.fna.fai",
             "locationType": "UriLocation"
           }
         }
       }
     }
   ],
-  "configuration": {
-    "theme" :{
-      "typography": { "fontSize": 22 },
-    "spacing": 2,
+
+   "configuration": {
+    "theme": {
+      "typography": {
+        "fontSize": 22
+      },
+      "spacing": 2,
       "palette": {
         "primary": {
           "main": "#311b92"
@@ -93,6 +96,7 @@
       }
     }
   },
+
   "connections": [],
   "defaultSession": {
     "name": "New Session"
@@ -105,12 +109,12 @@
       "adapter": {
         "type": "Gff3TabixAdapter",
         "gffGzLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CJ26.gff3.gz",
+          "uri": "/genomes/Phymel_CJ26.gff3.gz",
           "locationType": "UriLocation"
         },
         "index": {
           "location": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CJ26.gff3.gz.tbi",
+            "uri": "/genomes/Phymel_CJ26.gff3.gz.tbi",
             "locationType": "UriLocation"
           },
           "indexType": "TBI"
@@ -127,12 +131,12 @@
       "adapter": {
         "type": "Gff3TabixAdapter",
         "gffGzLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CPHST_BL23.gff3.gz",
+          "uri": "/genomes/Phymel_CPHST_BL23.gff3.gz",
           "locationType": "UriLocation"
         },
         "index": {
           "location": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CPHST_BL23.gff3.gz.tbi",
+            "uri": "/genomes/Phymel_CPHST_BL23.gff3.gz.tbi",
             "locationType": "UriLocation"
           },
           "indexType": "TBI"
@@ -149,12 +153,12 @@
       "adapter": {
         "type": "Gff3TabixAdapter",
         "gffGzLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_Pmelo_OSU-2014.gff3.gz",
+          "uri": "/genomes/Phymel_Pmelo_OSU-2014.gff3.gz",
           "locationType": "UriLocation"
         },
         "index": {
           "location": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_Pmelo_OSU-2014.gff3.gz.tbi",
+            "uri": "/genomes/Phymel_Pmelo_OSU-2014.gff3.gz.tbi",
             "locationType": "UriLocation"
           },
           "indexType": "TBI"
@@ -166,86 +170,25 @@
     },
     {
       "type": "FeatureTrack",
-      "trackId": "Phymel_WB.gff3",
-      "name": "Phymel_WB.gff3",
+      "trackId": "Phymel_WB_scaffolded.gff3",
+      "name": "Phymel_WB_scaffolded.gff3",
       "adapter": {
         "type": "Gff3TabixAdapter",
         "gffGzLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_WB.gff3.gz",
+          "uri": "/genomes/Phymel_WB_scaffolded.gff3.gz",
           "locationType": "UriLocation"
         },
         "index": {
           "location": {
-            "uri": "http://eumicrobedb.org:3001/genomes/Phymel_WB.gff3.gz.tbi",
+            "uri": "/genomes/Phymel_WB_scaffolded.gff3.gz.tbi",
             "locationType": "UriLocation"
           },
           "indexType": "TBI"
         }
       },
       "assemblyNames": [
-        "Phymel_WB.fna"
+        "Phymel_WB_scaffolded.fna"
       ]
-    },
-    {
-      "type": "QuantitativeTrack",
-      "trackId": "Phymel_CJ26_rxlr",
-      "name": "Phymel_CJ26_rxlr",
-      "adapter": {
-        "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CJ26_rxlr.bw",
-          "locationType": "UriLocation"
-        }
-      },
-      "assemblyNames": [
-        "Phymel_CJ26.fna"
-      ]
-    },
-    {
-      "type": "QuantitativeTrack",
-      "trackId": "Phymel_CPHST_BL23_rxlr",
-      "name": "Phymel_CPHST_BL23_rxlr",
-      "adapter": {
-        "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_CPHST_BL23_rxlr.bw",
-          "locationType": "UriLocation"
-        }
-      },
-      "assemblyNames": [
-        "Phymel_CPHST_BL23.fna"
-      ]
-    },
-    {
-      "type": "QuantitativeTrack",
-      "trackId": "Phymel_Pmelo_OSU-2014_rxlr",
-      "name": "Phymel_Pmelo_OSU-2014_rxlr",
-      "adapter": {
-        "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_Pmelo_OSU-2014_rxlr.bw",
-          "locationType": "UriLocation"
-        }
-      },
-      "assemblyNames": [
-        "Phymel_Pmelo_OSU-2014.fna"
-      ]
-    },
-    {
-      "type": "QuantitativeTrack",
-      "trackId": "Phymel_WB_rxlr",
-      "name": "Phymel_WB_rxlr",
-      "adapter": {
-        "type": "BigWigAdapter",
-        "bigWigLocation": {
-          "uri": "http://eumicrobedb.org:3001/genomes/Phymel_WB_rxlr.bw",
-          "locationType": "UriLocation"
-        }
-      },
-      "assemblyNames": [
-        "Phymel_WB.fna"
-      ]
-    } 
+    }
   ]
-
 }

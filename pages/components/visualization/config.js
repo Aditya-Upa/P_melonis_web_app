@@ -11,11 +11,11 @@
 //           adapter: {
 //             type: `IndexedFastaAdapter`,
 //             fastaLocation: {
-//               uri: `http://eumicrobedb.org:3001/genomes/${props.name}..fna`,
+//               uri: `${BASE}/genomes/${props.name}..fna`,
   
 //             },
 //             faiLocation: {
-//             uri: `http://eumicrobedb.org:3001/genomes/${props.name}..fna.fai`,
+//             uri: `${BASE}/genomes/${props.name}..fna.fai`,
 //             },
 //           },    
 //         },
@@ -32,11 +32,11 @@
 //         adapter: {
 //           type: `Gff3TabixAdapter`,
 //           gffGzLocation: {
-//             uri: `http://eumicrobedb.org:3001/genomes/${props.name}..gff3.gz`,
+//             uri: `${BASE}/genomes/${props.name}..gff3.gz`,
 //           },
 //           index: {
 //             location: {
-//               uri: `http://eumicrobedb.org:3001/genomes/${props.name}..gff3.gz.tbi`,
+//               uri: `${BASE}/genomes/${props.name}..gff3.gz.tbi`,
 //             },
 //           },
 //         },
@@ -50,7 +50,7 @@
 //         adapter: {
 //           type: `BigWigAdapter`,
 //           bigWigLocation: {
-//             uri: `http://eumicrobedb.org:3001/genomes/${props.name}..bw`,
+//             uri: `${BASE}/genomes/${props.name}..bw`,
 //             locationType: `UriLocation`,
 //           },
 //         },
@@ -130,6 +130,10 @@
 // config.js
 
 const getConfig = (props) => {
+  const BASE =
+    typeof window !== 'undefined'
+      ? window.location.origin
+      : '';
 
   return {
     assemblies: [
@@ -142,11 +146,11 @@ const getConfig = (props) => {
                 adapter: {
                   type: `IndexedFastaAdapter`,
                   fastaLocation: {
-                    uri: `http://eumicrobedb.org:3001/genomes/${props.name}.fna`,
+                    uri: `${BASE}/genomes/${props.name}.fna`,
         
                   },
                   faiLocation: {
-                  uri: `http://eumicrobedb.org:3001/genomes/${props.name}.fna.fai`,
+                  uri: `${BASE}/genomes/${props.name}.fna.fai`,
                   },
                 },    
               },
@@ -182,11 +186,11 @@ const getConfig = (props) => {
         adapter: {
           type: `Gff3TabixAdapter`,
           gffGzLocation: {
-            uri: `http://eumicrobedb.org:3001/genomes/${props.name}.gff3.gz`,
+            uri: `${BASE}/genomes/${props.name}.gff3.gz`,
           },
           index: {
             location: {
-              uri: `http://eumicrobedb.org:3001/genomes/${props.name}.gff3.gz.tbi`,
+              uri: `${BASE}/genomes/${props.name}.gff3.gz.tbi`,
             },
           },
         },
@@ -201,24 +205,24 @@ const getConfig = (props) => {
       //   adapter: {
       //     type: `BigWigAdapter`,
       //     bigWigLocation: {
-      //       uri: `http://eumicrobedb.org:3001/genomes/${props.name}_rxlr.bw`,
+      //       uri: `${BASE}/genomes/${props.name}_rxlr.bw`,
       //       locationType: `UriLocation`,
       //     },
       //   },
       // },'
-      {
-        type: 'QuantitativeTrack',
-        trackId: 'hg38.100way.phyloP100way',
-        name: 'RXLR file',
-        assemblyNames: [`${props.name}`],
-        category: ['Conservation'],
-        adapter: {
-          type: 'BigWigAdapter',
-          bigWigLocation: {
-            uri: `http://eumicrobedb.org:3001/genomes/${props.name}_rxlr.bw`,
-            locationType: 'UriLocation',
-          },
-        },}
+      // {
+      //   type: 'QuantitativeTrack',
+      //   trackId: 'hg38.100way.phyloP100way',
+      //   name: 'RXLR file',
+      //   assemblyNames: [`${props.name}`],
+      //   category: ['Conservation'],
+      //   adapter: {
+      //     type: 'BigWigAdapter',
+      //     bigWigLocation: {
+      //       uri: `${BASE}/genomes/${props.name}_rxlr.bw`,
+      //       locationType: 'UriLocation',
+      //     },
+      //   },}
       
     ],
      defaultSession: {
@@ -279,23 +283,23 @@ const getConfig = (props) => {
               },
             ],
           },
-          {
-            //id: 'EUnTnpVI6',
-            type: 'QuantitativeTrack',
-            configuration: 'hg38.100way.phyloP100way',
-            minimized: false,
-            displays: [
-              {
-                //id: 'mrlawr9Wtg',
-                type: 'LinearWiggleDisplay',
-                height: 100,
-                configuration: 'hg38.100way.phyloP100way-LinearWiggleDisplay',
-                selectedRendering: '',
-                resolution: 1,
-                constraints: {},
-              },
-            ],
-          }
+          // {
+          //   //id: 'EUnTnpVI6',
+          //   type: 'QuantitativeTrack',
+          //   configuration: 'hg38.100way.phyloP100way',
+          //   minimized: false,
+          //   displays: [
+          //     {
+          //       //id: 'mrlawr9Wtg',
+          //       type: 'LinearWiggleDisplay',
+          //       height: 100,
+          //       configuration: 'hg38.100way.phyloP100way-LinearWiggleDisplay',
+          //       selectedRendering: '',
+          //       resolution: 1,
+          //       constraints: {},
+          //     },
+          //   ],
+          // }
         ],
         hideHeader: false,
         hideHeaderOverview: false,

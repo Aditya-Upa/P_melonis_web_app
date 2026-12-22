@@ -47,28 +47,11 @@ export default function Home() {
               <th>Size</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><i><i>Phytophthora melonis </i> </i>strain CJ26</td>
-              <td>94</td>
-              <td>105M</td>
-            </tr>
-            <tr>
-              <td><i>Phytophthora melonis </i> strain CPHST BL23</td>
-              <td>2091</td>
-              <td>112M</td>
-            </tr>
-            <tr>
-              <td><i>Phytophthora melonis </i> strain Pmelo_OSU-2014</td>
-              <td>11350</td>
-              <td>73M</td>
-            </tr>
-            <tr>
-              <td><i>Phytophthora melonis </i> strain MCC 9865 WB</td>
-              <td>158</td>
-              <td>63M</td>
-            </tr>
-          </tbody>
+          <tbody><tr><td><i>Phytophthora melonis</i> strain CJ26</td><td>94</td><td>102M</td></tr>
+<tr><td><i>Phytophthora melonis</i> strain CPHST</td><td>2091</td><td>109M</td></tr>
+<tr><td><i>Phytophthora melonis</i> strain Pmelo_OSU-2014</td><td>11350</td><td>73M</td></tr>
+<tr><td><i> </i> strain </td><td>158</td><td>60M</td></tr>
+</tbody>
         </table>
         </div>
 
