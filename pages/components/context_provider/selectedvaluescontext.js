@@ -17,3 +17,5 @@ export const SelectedValuesProvider = ({ children }) => {
     </SelectedValuesContext.Provider>
   );
 };
+
+export default SelectedValuesProvider;

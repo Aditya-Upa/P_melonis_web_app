@@ -1,25 +1,17 @@
-//import from the sres database
-//fetch list of organisms from the database
-
+// Fetch all rows of a table (the UI uses table=organism).
+//
+// The old version called pool.getConnection() at import time and never
+// released that connection (one leaked connection per module load), and put
+// `table` straight into the SQL text.
 import pool from './database';
+import { knownTable, query, sendError } from '../../lib/server/http';
 
-pool.getConnection((err) => {
-  if (err) {
-    console.error('Error connecting to MySQL database: ', err);
-    return;
-  }
-  console.log('Connected to MySQL database');
-});
-
-export default (req, res) => {
-  const { table } = req.query;
-  //which table should we fetch data from? can be organism or whatever
-  pool.query(`SELECT * FROM ${table}`, (error, results, fields) => {
-    if (error) {
-      console.error('Error querying MySQL database: ', error);
-      res.status(500).json({ message: 'Internal server error', error });
-      return;
-    }
+export default async function handler(req, res) {
+  try {
+    const table = await knownTable(pool, req.query.table);
+    const results = await query(pool, 'SELECT * FROM ??', [table]);
     res.status(200).json(results);
-  });
-};
+  } catch (error) {
+    sendError(res, error, 'database query');
+  }
+}

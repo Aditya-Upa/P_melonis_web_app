@@ -1,61 +1,35 @@
-import { spawn } from 'child_process';
+// Pairwise BLAST (bl2seq) of two user sequences, in a per-request temp directory.
 import fs from 'fs';
+import path from 'path';
+import { withTempDir } from '../../../lib/server/tempWorkspace';
+import { runProcess } from '../../../lib/server/runProcess';
+import { toolLimiter } from '../../../lib/server/limiter';
+import { fastaParam, sendError } from '../../../lib/server/http';
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    const { sequence1, sequence2 } = req.query;
+  if (req.method !== 'GET') return res.status(405).end();
 
-    // Create temporary FASTA files to store the sequences
-    const fastaFilePath1 = 'temp_sequence1.fasta';
-    const fastaFilePath2 = 'temp_sequence2.fasta';
+  try {
+    const fasta1 = fastaParam(req.query.sequence1, 'UserSequence1', 'sequence1');
+    const fasta2 = fastaParam(req.query.sequence2, 'UserSequence2', 'sequence2');
 
-    const fastaFileContent1 = `>UserSequence1\n${sequence1}\n`;
-    const fastaFileContent2 = `>UserSequence2\n${sequence2}\n`;
+    const results = await toolLimiter.run(() =>
+      withTempDir(async (dir) => {
+        const in1 = path.join(dir, 'seq1.fasta');
+        const in2 = path.join(dir, 'seq2.fasta');
+        const outFile = path.join(dir, 'pairwise.txt');
+        fs.writeFileSync(in1, fasta1);
+        fs.writeFileSync(in2, fasta2);
+        await runProcess('bl2seq', ['-p', 'blastn', '-i', in1, '-j', in2, '-o', outFile], {
+          cwd: dir,
+          timeoutMs: 120_000,
+        });
+        return fs.readFileSync(outFile, 'utf-8');
+      })
+    );
 
-    try {
-      fs.writeFileSync(fastaFilePath1, fastaFileContent1);
-      fs.writeFileSync(fastaFilePath2, fastaFileContent2);
-
-      // Run the BLAST algorithm using bl2seq
-      const blastProcess = spawn('bl2seq', [
-        '-p', 'blastn',
-        '-i', fastaFilePath1,
-        '-j', fastaFilePath2,
-        '-o', 'blast_results.txt'
-      ]);
-
-      blastProcess.on('error', (error) => {
-        console.error('Error running BLAST:', error);
-        res.status(500).json({ error: 'An error occurred while running BLAST' });
-      });
-
-      blastProcess.on('close', async (code) => {
-        console.log('BLAST process finished with code:', code);
-
-        if (code === 0) {
-          // Read and process the results from 'blast_results.txt'
-          const blastResults = fs.readFileSync('blast_results.txt', 'utf-8');
-          console.log('BLAST results:', blastResults); // Log the results
-
-          // Respond with the results to the frontend
-          res.status(200).json({ results: blastResults });
-        } else {
-          res.status(500).json({ error: 'BLAST process failed' });
-        }
-
-        // Clean up: delete the temporary FASTA files
-        try {
-          fs.unlinkSync(fastaFilePath1);
-          fs.unlinkSync(fastaFilePath2);
-        } catch (unlinkError) {
-          console.error('Error deleting temporary files:', unlinkError);
-        }
-      });
-    } catch (writeError) {
-      console.error('Error writing FASTA files:', writeError);
-      res.status(500).json({ error: 'An error occurred while writing the FASTA files' });
-    }
-  } else {
-    res.status(405).end();
+    res.status(200).json({ results });
+  } catch (error) {
+    sendError(res, error, 'pairwise BLAST');
   }
 }

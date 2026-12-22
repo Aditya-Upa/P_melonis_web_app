@@ -22,10 +22,10 @@ export default function handler(req, res) {
   FROM externalnasequence ns JOIN transcript tr ON ns.na_sequence_ID = tr.na_sequence_id 
   JOIN organism orr ON orr.taxon_ID = ns.taxon_ID AND orr.strain_number = ns.strain_number 
   JOIN geneinstance gi ON gi.na_feature_ID = tr.na_feature_id 
-  WHERE gi.description LIKE "%${desc}%"`;
+  WHERE gi.description LIKE ?`;
 
 
-     pool.query(query, (error, results) => {
+     pool.query(query, [`%${String(desc ?? '')}%`], (error, results) => {
         if (error) {
           res.status(500).json({ error });
         } else {

@@ -1,51 +1,33 @@
-import { spawn } from 'child_process';
+// Position-specific matrix of user sequence(s) (perl script), in a per-request temp directory.
 import fs from 'fs';
+import path from 'path';
+import { withTempDir } from '../../../lib/server/tempWorkspace';
+import { runProcess } from '../../../lib/server/runProcess';
+import { toolLimiter } from '../../../lib/server/limiter';
+import { BadRequest, fastaParam, sendError } from '../../../lib/server/http';
+
+const SCRIPT = path.join(process.cwd(), 'pages', 'api', 'analysis_tools', 'scripts', 'pssm2.pl');
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    const { sequence, type } = req.query;
+  if (req.method !== 'GET') return res.status(405).end();
 
-    // Create a temporary FASTA file to store the sequence
-    const fastaFilePath = 'temp.fasta';
-    const fastaFileContent = `>UserSequence\n${sequence}\n`;
+  try {
+    const { type } = req.query;
+    if (typeof type !== 'string' || !/^[A-Za-z0-9_]{1,32}$/.test(type)) throw new BadRequest('Invalid type');
+    const fasta = fastaParam(req.query.sequence, 'UserSequence');
 
-    try {
-      fs.writeFileSync(fastaFilePath, fastaFileContent);
+    const results = await toolLimiter.run(() =>
+      withTempDir(async (dir) => {
+        const inFile = path.join(dir, 'input.fasta');
+        const outFile = path.join(dir, 'matrix_results.txt');
+        fs.writeFileSync(inFile, fasta);
+        await runProcess('perl', ['-I', path.dirname(SCRIPT), SCRIPT, inFile, type, outFile], { cwd: dir, timeoutMs: 60_000 });
+        return fs.readFileSync(outFile, 'utf-8');
+      })
+    );
 
-      // Run the BLAST algorithm using blastall
-      const blastProcess = spawn('perl', ['pages/api/analysis_tools/scripts/pssm2.pl', fastaFilePath, type, 'matrix_results.txt']);
-
-      blastProcess.on('error', (error) => {
-        console.error('Error running BLAST:', error);
-        res.status(500).json({ error: 'An error occurred while running BLAST' });
-      });
-
-      blastProcess.on('close', async (code) => {
-        console.log('BLAST process finished with code:', code);
-
-        if (code === 0) {
-          // Read and process the results from 'blast_results.txt'
-          const blastResults = fs.readFileSync('matrix_results.txt', 'utf-8');
-          console.log('BLAST results:', blastResults); // Log the results
-
-          // Respond with the results to the frontend
-          res.status(200).json({ results: blastResults });
-        } else {
-          res.status(500).json({ error: 'BLAST process failed' });
-        }
-
-        //Clean up: delete the temporary FASTA file
-        try {
-          fs.unlinkSync(fastaFilePath);
-        } catch (unlinkError) {
-          console.error('Error deleting temporary file:', unlinkError);
-        }
-      });
-    } catch (writeError) {
-      console.error('Error writing FASTA file:', writeError);
-      res.status(500).json({ error: 'An error occurred while writing the FASTA file' });
-    }
-  } else {
-    res.status(405).end();
+    res.status(200).json({ results });
+  } catch (error) {
+    sendError(res, error, 'matrix analysis');
   }
 }
